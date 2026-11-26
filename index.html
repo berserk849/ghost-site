@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Ghost VPN: открыть в Happ</title>
+<style>
+  :root {
+    --bg: #0b0b10;
+    --card: #14141c;
+    --line: #262633;
+    --text: #f2f4fa;
+    --muted: #8a90a3;
+    --accent: #3ee6d0;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: radial-gradient(ellipse at 50% 0%, #1a1a24 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: Inter, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px; padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .card {
+    width: 100%; max-width: 380px; text-align: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 32px 24px;
+  }
+  .logo { width: 84px; height: 84px; margin: 0 auto 8px; }
+  h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: .12em; font-weight: 800; }
+  h1 span { color: #1b9e8e; font-weight: 700; font-size: 16px; display: block; letter-spacing: .3em; margin-top: 2px; }
+  #status { color: var(--muted); font-size: 15px; line-height: 1.45; margin: 18px 0 22px; min-height: 44px; }
+  .btn {
+    display: block; width: 100%; padding: 15px 16px; border-radius: 14px; font-size: 16px; font-weight: 700;
+    text-decoration: none; cursor: pointer; border: 0; font-family: inherit;
+  }
+  .btn-main { background: var(--accent); color: #04120f; }
+  .btn-alt { background: transparent; color: var(--text); border: 1px solid var(--line); margin-top: 10px; }
+  .btn:active { transform: scale(.99); }
+  .hint { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 22px 0 0; }
+  .hint a { color: var(--accent); text-decoration: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="card">
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+    <defs>
+      <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a36"/><stop offset="1" stop-color="#0f0f15"/></linearGradient>
+      <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8ecf5"/><stop offset="1" stop-color="#5b6275" stop-opacity=".4"/></linearGradient>
+    </defs>
+    <path d="M22 84 V40 C22 20 36 8 50 8 C64 8 78 20 78 40 V84 Q70 74 62 84 Q56 94 50 84 Q44 74 38 84 Q30 94 22 84 Z" fill="url(#b)" stroke="url(#r)" stroke-width="2"/>
+    <ellipse cx="50" cy="42" rx="19" ry="22" fill="#040407"/>
+    <path d="M41 38 L49 42 L41 46 Z M59 38 L51 42 L59 46 Z" fill="#3ee6d0"/>
+  </svg>
+  <h1>GHOST<span>VPN</span></h1>
+
+  <p id="status">Открываю Happ…</p>
+
+  <a id="open" class="btn btn-main" href="#">📲 Открыть в Happ</a>
+  <button id="copy" class="btn btn-alt" type="button">Скопировать ссылку</button>
+
+  <p class="hint" id="hint">
+    Если Happ не открылся: нажми «⋯» и выбери «Открыть в браузере», затем снова «Открыть в Happ».
+    Можно скопировать ссылку, перейти в Happ и вставить её из буфера обмена.<br><br>
+    Нет приложения? <a href="https://www.happ.su/main/ru" rel="noopener">Скачать Happ</a>
+  </p>
+</main>
+
+<script>
+(function () {
+  var raw = location.hash.replace(/^#/, "");
+  var link = "";
+  try { link = decodeURIComponent(raw); } catch (e) { link = raw; }
+  link = link.trim();
+
+  var statusEl = document.getElementById("status");
+  var openBtn = document.getElementById("open");
+  var copyBtn = document.getElementById("copy");
+  var hintEl = document.getElementById("hint");
+
+  // Принимаем только ссылки happ://, чтобы страницу нельзя было использовать для чего-то ещё
+  var valid = /^happ:\/\/[^\s"'<>]+$/i.test(link);
+
+  if (!valid) {
+    statusEl.textContent = "Ссылка недействительна или повреждена. Вернись в бота и открой её заново.";
+    openBtn.hidden = true;
+    copyBtn.hidden = true;
+    hintEl.hidden = true;
+    return;
+  }
+
+  openBtn.href = link;
+  // Для обычной подписки (happ://add/https://...) копируем исходный адрес, для зашифрованной саму ссылку
+  var plain = link.replace(/^happ:\/\/add\//i, "");
+
+  setTimeout(function () { window.location.href = link; }, 400);
+  setTimeout(function () {
+    statusEl.textContent = "Если Happ не открылся, нажми кнопку ниже или скопируй ссылку.";
+  }, 2500);
+
+  copyBtn.addEventListener("click", function () {
+    function done() {
+      copyBtn.textContent = "Скопировано ✓";
+      setTimeout(function () { copyBtn.textContent = "Скопировать ссылку"; }, 2000);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = plain;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { window.prompt("Скопируй ссылку:", plain); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(plain).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+</script>
+</body>
+</html>
